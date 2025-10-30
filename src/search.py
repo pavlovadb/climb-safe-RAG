@@ -20,12 +20,18 @@ def generate_embedding(text):
 
 def get_db_connection():
     """Create and return a database connection"""
-    return psycopg2.connect(
-        host="localhost",
-        port=5432,
-        user="postgres",
-        database="climbing_reports"
-    )
+    database_url = os.getenv('DATABASE_URL')
+    if database_url:
+        return psycopg2.connect(database_url, sslmode='require')
+    else:
+        # Local development
+        return psycopg2.connect(
+            host=os.getenv('DB_HOST', 'localhost'),
+            port=os.getenv('DB_PORT', 5432),
+            user=os.getenv('DB_USER', 'postgres'),
+            password=os.getenv('DB_PASSWORD', ''),
+            database=os.getenv('DB_NAME', 'climbing_reports')
+        )
 
 def search_question(query, top_k=5):
     """

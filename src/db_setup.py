@@ -4,14 +4,20 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_NAME = "climbing_reports"
-
-conn = psycopg2.connect(
-    host="localhost",
-    port=5432,
-    user="postgres",
-    database=DATABASE_NAME
-)
+# Use DATABASE_URL for Heroku, fallback to local config
+database_url = os.getenv('DATABASE_URL')
+if database_url:
+    conn = psycopg2.connect(database_url, sslmode='require')
+else:
+    # Local development
+    DATABASE_NAME = "climbing_reports"
+    conn = psycopg2.connect(
+        host=os.getenv('DB_HOST', 'localhost'),
+        port=os.getenv('DB_PORT', 5432),
+        user=os.getenv('DB_USER', 'postgres'),
+        password=os.getenv('DB_PASSWORD', ''),
+        database=DATABASE_NAME
+    )
 
 cur = conn.cursor()
 
