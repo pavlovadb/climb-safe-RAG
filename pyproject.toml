@@ -18,6 +18,7 @@ openinference-instrumentation-openai = "^0.1.32"
 opentelemetry-exporter-otlp = "^1.37.0"
 vectorize-client = "*"
 gradio = "^5.49.1"
+pinecone-client = "^6.0.0"
 
 
 [build-system]

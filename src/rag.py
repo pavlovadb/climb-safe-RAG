@@ -3,6 +3,7 @@ import psycopg2
 from openai import OpenAI
 from dotenv import load_dotenv
 from pydantic import BaseModel
+from pinecone import Pinecone
 
 load_dotenv()
 
@@ -43,6 +44,17 @@ def get_db_connection():
             database=os.getenv('DB_NAME', 'climbing_reports')
         )
 
+def get_pinecone_client():
+    """Create and return a Pinecone client for production use"""
+    api_key = os.getenv('PINECONE_API_KEY')
+    if not api_key:
+        raise ValueError("PINECONE_API_KEY environment variable is required")
+
+    pc = Pinecone(api_key=api_key)
+    index_name = os.getenv('PINECONE_INDEX_NAME', 'climbing-incidents')
+
+    return pc.Index(index_name)
+
 def search_question(query, top_k=5):
     """
     Search for climbing safety question similar to the given query
@@ -57,7 +69,37 @@ def search_question(query, top_k=5):
     # Generate embedding for the query
     query_embedding = generate_embedding(query)
 
-    # Connect to database and search
+    # Check if Pinecone is configured (production)
+    if os.getenv('PINECONE_API_KEY'):
+        try:
+            # Production: Use Pinecone
+            index = get_pinecone_client()
+
+            # Query Pinecone with namespace
+            response = index.query(
+                vector=query_embedding,
+                top_k=top_k,
+                include_metadata=True,
+                namespace="accident-report"
+            )
+
+            results = []
+            for match in response['matches']:
+                metadata = match.get('metadata', {})
+                results.append({
+                    'location': metadata.get('source', 'Unknown location'),
+                    'incident_type': 'Climbing incident',
+                    'content': metadata.get('text', 'No content available'),
+                    'similarity_score': match['score']
+                })
+
+            return results
+
+        except Exception as e:
+            print(f"Error searching Pinecone: {e}")
+            return []
+
+    # Fallback to PostgreSQL (development or if Pinecone fails)
     conn = get_db_connection()
     cursor = conn.cursor()
 
