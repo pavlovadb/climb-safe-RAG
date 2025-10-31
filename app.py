@@ -32,19 +32,32 @@ def chat_with_climbing_assistant(message, history):
     # Add user message to conversation history
     conversation_history.append({"role": "user", "content": message})
 
-    # Get response from RAG system
     try:
+        # Import here to avoid circular imports
+        from src.rag import classify_climbing_question
+
+        # First classify to determine loading message
+        classification = classify_climbing_question(message)
+
+        if classification.is_climbing_related and classification.is_safety_related:
+            # Show "retrieving relevant info" for database queries
+            yield "🔍 Retrieving relevant incident reports..."
+        else:
+            # Show "using model training set" for general responses
+            yield "🤖 Using model training set..."
+
+        # Get response from RAG system
         response = ask_climbing_question(message, conversation_history)
 
         # Add assistant response to conversation history
         conversation_history.append({"role": "assistant", "content": response})
 
-        return response
+        yield response
 
     except Exception as e:
         error_msg = f"Sorry, I encountered an error: {str(e)}"
         conversation_history.append({"role": "assistant", "content": error_msg})
-        return error_msg
+        yield error_msg
 
 # Create Gradio interface
 with gr.Blocks(title="🧗 Climbing Safety Assistant") as demo:
