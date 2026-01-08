@@ -1,14 +1,15 @@
 from rag import ask_climbing_question
 from arize.otel import register
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 tracer_provider = register(
-    space_id = "U3BhY2U6Mjg0MTA6UFlucg==", # in app space settings page
-    api_key = "ak-4b524607-f014-41c0-a572-5e3b5d3a844e-oN26_U2o-9H0Jsthk0t4lP7xaLUzg4EB", # in app space settings page
-    project_name = "climbing-app", # name this to whatever you would like
+    space_id = os.getenv('ARIZE_SPACE_ID'),
+    api_key = os.getenv('ARIZE_API_KEY'),
+    project_name = "climbing-app",
 )
-
-import os
-# OPENAI_API_KEY should be set as environment variable
 
 from openinference.instrumentation.openai import OpenAIInstrumentor
 OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)

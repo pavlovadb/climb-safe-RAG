@@ -196,8 +196,6 @@ def classify_climbing_question(question):
         )
 
         classification = response.choices[0].message.parsed
-        # print(f"Classification: climbing={classification.is_climbing_related}, safety={classification.is_safety_related} (confidence: {classification.confidence:.2f}) - {classification.reasoning}")
-
         return classification
 
     except Exception as e:
@@ -260,11 +258,6 @@ def ask_climbing_question(question, conversation_history=None):
 
     if not results:
         return "No results found for your query."
-    
-                # 'location': row[0],
-                # 'incident_type': row[1],
-                # 'content': row[2],
-                # 'similarity_score': 1 - row[3]  # Convert distance to similarity
 
     # Generate LLM summary of the results
     try:

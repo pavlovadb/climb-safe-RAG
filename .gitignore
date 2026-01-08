@@ -1,35 +1,27 @@
-# Environment variables
 .env
 .env.local
 .env.production
 
-# Virtual environment
 .venv/
 venv/
 env/
 
-# Python cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .Python
 
-# Data processing (ETL pipeline - not needed in production)
-data_processing/
+data_processing/climbing_report_2024.pdf
 
-# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# OS
 .DS_Store
 Thumbs.db
 
-# Logs
 *.log
 
-# Dependencies
 node_modules/

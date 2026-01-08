@@ -52,7 +52,6 @@ def search_question(query, top_k=5):
     cursor = conn.cursor()
     
     try:
-        # Use cosine similarity to find most similar chapters
         cursor.execute("""
             SELECT location, incident_type, content,
                    embedding <=> %s::vector as distance
@@ -67,7 +66,7 @@ def search_question(query, top_k=5):
                 'location': row[0],
                 'incident_type': row[1],
                 'content': row[2],
-                'similarity_score': 1 - row[3]  # Convert distance to similarity
+                'similarity_score': 1 - row[3]
             })
         
         return results
